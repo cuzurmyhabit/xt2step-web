@@ -1,0 +1,26 @@
+node_modules
+dist
+*.log
+*.local
+.DS_Store
+Icon?
+Icon
+__pycache__/
+*.pyc
+.venv/
+
+# yarn engine이 만드는 변환 엔진 파일 (약 35MB)
+public/engine/
+
+# 실제 도면은 절대 올리지 않습니다. samples/의 샘플만 예외입니다.
+local/
+*.[xX]_[tTbB]
+*.[xX][mM][tT]_*
+*.[sS][tT][eE][pP]
+*.[sS][tT][pP]
+*.[sS][lL][dD]*
+!samples/sample-*.x_t
+
+.idea
+.vscode/*
+!.vscode/extensions.json
