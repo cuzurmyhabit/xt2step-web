@@ -19,7 +19,34 @@ local/
 *.[sS][tT][eE][pP]
 *.[sS][tT][pP]
 *.[sS][lL][dD]*
+*.[iI][gG][sS]
+*.[iI][gG][eE][sS]
+*.[dD][wW][gG]
+*.[dD][xX][fF]
+*.[sS][tT][lL]
+*.[3][mM][fF]
+*.[sS][aA][tT]
+*.[iI][pP][tT]
+*.[iI][aA][mM]
+*.[pP][rR][tT]
+*.[aA][sS][mM]
+*.[cC][aA][tT][pP][aA][rR][tT]
+*.[cC][aA][tT][pP][rR][oO][dD][uU][cC][tT]
+*.[fF]3[dD]
+*.[zZ][iI][pP]
+*.7[zZ]
 !samples/sample-*.x_t
+
+# 비밀 값과 인증서
+.env
+.env.*
+!.env.example
+.npmrc
+.yarnrc
+*.pem
+*.key
+*.p12
+*.pfx
 
 .idea
 .vscode/*

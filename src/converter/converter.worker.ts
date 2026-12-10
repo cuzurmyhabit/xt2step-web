@@ -28,7 +28,7 @@ async function load(engineUrl: string) {
     py.FS.writeFile(file, await res.text())
   }
   const run = py.runPython("import sys; sys.path.insert(0, '.'); import web_api; web_api.run") as Run
-  // 준비가 끝나면 네트워크 기능을 끕니다. 도면을 읽은 뒤에는 어디로도 보낼 수 없습니다.
+  // 도면을 실수로 전송하는 코드가 들어와도 동작하지 않도록, 준비가 끝나면 네트워크 기능을 끕니다.
   for (const key of ['fetch', 'XMLHttpRequest', 'WebSocket', 'EventSource', 'WebTransport']) {
     Object.defineProperty(self, key, { value: undefined })
   }
