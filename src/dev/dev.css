@@ -1,0 +1,68 @@
+/* 개발 페이지 전용. 운영 빌드에 들어가지 않는다. */
+.devbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  padding: 8px 20px;
+  border-bottom: 1px solid var(--line);
+  background: var(--card);
+  color: var(--sub);
+  font-size: 13px;
+}
+.devbar strong {
+  color: var(--ink);
+}
+.devbar button {
+  padding: 4px 8px;
+  font-size: 13px;
+}
+.seg {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+}
+.seg button[aria-pressed='true'] {
+  border-color: var(--ink);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* 상태 확인 페이지: 시트와 목록표를 붙박이(sticky) 없이 나란히 */
+.states-page {
+  padding: 24px;
+}
+.states-page h1 {
+  margin: 0 0 8px;
+}
+.states-page h2 {
+  margin: 40px 0 8px;
+  font-size: 20px;
+}
+.states-page h3 {
+  margin: 16px 0 8px;
+  color: var(--ink-2);
+  font-size: 15px;
+  font-family: var(--mono);
+}
+.states-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 640px), 1fr));
+  gap: 24px;
+  align-items: start;
+}
+.states-grid .sheet,
+.states-grid .register {
+  position: static;
+  height: auto;
+  min-height: 0;
+}
+.states-grid .sheet-body {
+  overflow: visible;
+}
+.states-register .register {
+  height: 560px;
+}
