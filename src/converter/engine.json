@@ -1,0 +1,19 @@
+{
+  "pyodideFiles": [
+    "pyodide.mjs",
+    "pyodide.asm.mjs",
+    "pyodide.asm.wasm",
+    "python_stdlib.zip",
+    "pyodide-lock.json"
+  ],
+  "pythonFiles": [
+    "web_api.py",
+    "xt2step.py",
+    "xt_parser.py"
+  ],
+  "wheel": {
+    "file": "cadquery_ocp_novtk_ocp_wasm-8.0.1.1.post202609241841-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
+    "url": "https://files.pythonhosted.org/packages/0b/84/74f748a3232155a19f09c74cdf7f19cb07623542c48c01a8d06b4f98c836/cadquery_ocp_novtk_ocp_wasm-8.0.1.1.post202609241841-cp314-cp314-pyemscripten_2026_0_wasm32.whl",
+    "sha256": "1bc957b6574c8a62a5fb33f03d054af41febbeb809a89bd08b045b17ec3e90d5"
+  }
+}
