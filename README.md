@@ -4,6 +4,8 @@
 
 <p align="center"><b>한국어</b> · <a href="README.en.md">English</a></p>
 
+<p align="center"><b><a href="https://cuzurmyhabit.github.io/xt2step-web/">바로 사용하기 →</a></b></p>
+
 **x_t 파일을 STEP으로 바꿔 주는 웹 서비스**입니다. 브라우저에 파일을 끌어다 놓기만 하면 됩니다.
 
 - **설치가 없습니다.** CAD도 파이썬도 필요 없습니다.
@@ -38,11 +40,11 @@ x_t 파일을 화면 아무 곳에나 놓습니다. 여러 개를 한꺼번에 �
 
 ```mermaid
 flowchart TD
-    host[("정적 호스팅<br/>서버 프로그램 없음")]
+    host[("정적 호스팅<br/>프로그램 없음")]
     subgraph browser["내 브라우저"]
         drop["x_t 파일 놓기"] --> queue["대기열<br/>한 번에 하나씩"]
         subgraph worker["Web Worker"]
-            read["1. 읽기<br/>x_t 내용 해석"] --> build["2. 만들기·검사<br/>3D 모양 다시 만들기"]
+            read["1. 읽기<br/>x_t 내용 해석"] --> build["2. 만들기·검사<br/>3D 모양 생성"]
             build --> write["3. 쓰기<br/>STEP 파일 생성"]
             write --> glb["4. 미리 보기<br/>화면용 모델 생성"]
         end
@@ -103,4 +105,4 @@ yarn dev
 
 ## 라이선스
 
-이 저장소의 라이선스는 아직 정하지 않았습니다. 사용하는 오픈소스는 각자의 라이선스를 따릅니다: Pyodide(MPL-2.0), OCP.wasm(MIT), Open CASCADE Technology(LGPL-2.1, 예외 조항 포함).
+이 저장소의 라이선스는 아직 정하지 않았습니다. 사용하는 오픈소스는 각자의 라이선스를 따릅니다: Pyodide(MPL-2.0), OCP.wasm(MIT), Open CASCADE Technology(LGPL-2.1, 예외 조항 포함). 전체 목록은 [오픈소스 안내](public/licenses.txt)에 있습니다.

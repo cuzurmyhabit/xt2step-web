@@ -4,6 +4,8 @@
 
 <p align="center"><a href="README.md">한국어</a> · <b>English</b></p>
 
+<p align="center"><b><a href="https://cuzurmyhabit.github.io/xt2step-web/">Open the app →</a></b></p>
+
 **A web app that converts x_t files to STEP.** Just drop a file into your browser.
 
 - **Nothing to install.** You don't need CAD software or Python.
@@ -40,11 +42,11 @@ The left side is the x_t. The right side is the saved STEP file, opened again an
 
 ```mermaid
 flowchart TD
-    host[("Static hosting<br/>no server program")]
+    host[("Static hosting<br/>files only")]
     subgraph browser["Your browser"]
-        drop["Drop x_t files"] --> queue["Queue<br/>one file at a time"]
+        drop["Drop x_t files"] --> queue["Queue<br/>one by one"]
         subgraph worker["Web Worker"]
-            read["1. Read<br/>parse the x_t"] --> build["2. Build and check<br/>recreate the 3D shape"]
+            read["1. Read<br/>parse the x_t"] --> build["2. Build, check<br/>3D shape"]
             build --> write["3. Write<br/>make the STEP"]
             write --> glb["4. Preview<br/>make 3D models"]
         end
@@ -107,4 +109,4 @@ The documents are in Korean.
 
 ## License
 
-This repository does not have a license yet. The open-source software it uses keeps its own licenses: Pyodide (MPL-2.0), OCP.wasm (MIT), Open CASCADE Technology (LGPL-2.1 with an exception).
+This repository does not have a license yet. The open-source software it uses keeps its own licenses: Pyodide (MPL-2.0), OCP.wasm (MIT), Open CASCADE Technology (LGPL-2.1 with an exception). See the [open-source notices](public/licenses.txt) for the full list.

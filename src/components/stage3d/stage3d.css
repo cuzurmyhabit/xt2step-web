@@ -806,6 +806,18 @@
   color: var(--ink-2);
   font-size: 15px;
 }
+.foot-links {
+  display: flex;
+  gap: 24px;
+  margin-left: auto;
+}
+.foot-links a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+.foot-links a:hover {
+  color: var(--ink);
+}
 
 /* ── 1366×(600 이상): 무대는 그대로, 목록만 안에서 스크롤 ── */
 @media (min-width: 1366px) and (min-height: 600px) {
@@ -859,7 +871,15 @@
     top: 48px;
     right: auto;
     left: 0;
-    flex-wrap: wrap;
+    align-items: flex-start;
+    text-align: left;
+  }
+  /* 준비 안내 두 줄과 겹치지 않게 내린다 */
+  .giant-xt {
+    top: 136px;
+  }
+  .foot-links {
+    margin-left: 0;
   }
   .model {
     top: 130px;
