@@ -86,6 +86,7 @@ React 19, TypeScript, Vite 8, Yarn 1.
 
 ## 문서
 
+- [함께 작업하기](docs/COLLABORATION.md)
 - [서비스 소개와 요구사항](docs/SERVICE.md)
 - [프론트엔드 가이드](docs/FRONTEND.md)
 - [변환기 설명과 한계](docs/CONVERTER.md)
