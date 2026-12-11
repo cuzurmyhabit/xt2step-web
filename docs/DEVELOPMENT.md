@@ -71,7 +71,15 @@ public/engine/           자동 생성 (git에 올리지 않음)
 
 ## 배포
 
-`yarn build`로 만든 `dist/`를 정적 호스팅에 올리면 됩니다. 하위 경로에 올려도 동작합니다.
+서비스 주소는 <https://cuzurmyhabit.github.io/xt2step-web/>입니다(GitHub Pages).
+
+`main`에 합쳐지면 [`deploy.yml`](../.github/workflows/deploy.yml)이 검사, 빌드, 변환기 시험을 하고 모두 통과하면 자동으로 배포합니다. Pull Request에서는 검사만 합니다. 진행 상태는 저장소의 Actions 탭에서 봅니다.
+
+- **되돌리기**: 문제가 된 Pull Request를 GitHub에서 Revert 하고 합치면 이전 상태로 다시 배포됩니다.
+- **주소 바꾸기**: `index.html`의 `canonical`, `og:url`, `og:image`, `twitter:image`와 README의 링크를 함께 고칩니다.
+- **라이브러리를 추가하거나 올렸을 때**: `public/licenses.txt`의 이름, 버전, 라이선스를 함께 고칩니다.
+
+다른 곳에 올리려면 `yarn build`로 만든 `dist/`를 정적 호스팅에 올리면 됩니다. 하위 경로에 올려도 동작합니다.
 호스팅 조건은 [docs/FRONTEND.md](FRONTEND.md#배포할-때)를 보세요.
 
 ## 꼭 지켜 주세요

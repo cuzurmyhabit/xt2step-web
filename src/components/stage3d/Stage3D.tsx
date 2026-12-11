@@ -171,6 +171,14 @@ export function Stage3D({ engine, jobs, onFiles, onRemove, theme = 'system', loa
         <footer className="s3d-foot">
           <span>{T.checkInCad}</span>
           <span>{realShown ? T.previewIsRough : T.modelIsExample}</span>
+          <span className="foot-links">
+            <a href="https://github.com/cuzurmyhabit/xt2step-web" target="_blank" rel="noreferrer">
+              {T.source}
+            </a>
+            <a href={`${import.meta.env.BASE_URL}licenses.txt`} target="_blank" rel="noreferrer">
+              {T.licenses}
+            </a>
+          </span>
         </footer>
       </div>
     </div>

@@ -215,6 +215,8 @@ export const STAGE3D_TEXT = {
   summary: (c: { total: number; done: number; converting: number; waiting: number; failed: number }) =>
     `파일 ${c.total}개 — 완료 ${c.done}, 변환 중 ${c.converting}, 대기 ${c.waiting}, 실패 ${c.failed}`,
   checkInCad: '받은 STEP은 CAD에서 한 번 열어 확인하세요',
+  source: '소스 코드(GitHub)',
+  licenses: '오픈소스 안내',
   modelIsExample: '3D 모양은 예시입니다(실제 파일의 모양이 아닙니다)',
   previewLabel: '바꾸기 전 x_t와 바꾼 뒤 STEP의 3D 미리 보기. 끌거나 화살표 키로 돌리고, 휠이나 +, - 키로 확대합니다',
   previewBefore: '바꾸기 전 · x_t',
