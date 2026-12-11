@@ -19,6 +19,7 @@ yarn dev
 | 샘플 | 나와야 하는 결과 |
 |---|---|
 | `sample-assembly.x_t` | 성공. 부품 2개(BLOCK, PIN) |
+| `sample-rounded.x_t` | 성공. 구버전 형식, 모서리 하나를 둥글린 블록 |
 | `sample-unsupported.x_t` | 지원하지 않는 형상 오류 |
 | `sample-damaged.x_t` | 손상된 파일 오류 |
 

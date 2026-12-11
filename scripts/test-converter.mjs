@@ -46,6 +46,15 @@ assert.ok(before.length >= 2)
 assert.deepEqual(previewBox('after'), before)
 assert.equal(py.FS.readFile('/tmp/out.step', { encoding: 'utf8' }), step, '미리 보기가 STEP을 바꾸면 안 됩니다')
 
+// 구버전 형식 + 공을 굴려 둥글린 모서리
+const rounded = await convert('sample-rounded.x_t')
+assert.equal(rounded.ok, true, JSON.stringify(rounded))
+assert.equal(rounded.valid, true)
+const [part] = rounded.parts
+const roundedVolume = (40 * 30 - (1 - Math.PI / 4) * 6 ** 2) * 10
+assert.equal(part.faceCount, 7)
+assert.ok(Math.abs(part.volumeMm3 - roundedVolume) < roundedVolume * 0.001, `${part.volumeMm3} != ${roundedVolume}`)
+
 assert.equal((await convert('sample-unsupported.x_t')).code, 'UNSUPPORTED')
 assert.equal((await convert('sample-damaged.x_t')).code, 'DAMAGED')
-console.log('변환기 시험 통과: 정상 파일 1개(부품 2개), 오류 파일 2개')
+console.log('변환기 시험 통과: 정상 파일 2개(부품 3개), 오류 파일 2개')
