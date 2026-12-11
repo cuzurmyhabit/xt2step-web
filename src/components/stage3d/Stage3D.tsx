@@ -8,6 +8,7 @@ import { FilePreview } from './FilePreview'
 import { GearStill } from './GearStill'
 import { useResolvedTheme, useTabStatus, type Theme } from './tab'
 import type { Viewer, ViewerPhase, ViewerState } from './viewer-types'
+import logoUrl from '../../assets/logo/logo.svg'
 import './stage3d.css'
 
 export type ViewerModule = { createViewer(canvas: HTMLCanvasElement, initial: ViewerState): Viewer }
@@ -594,11 +595,6 @@ function RowClock({ id, getStart }: { id: string; getStart: (id: string) => numb
 }
 
 function Logo() {
-  return (
-    <svg className="logo" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false">
-      <path d="M4 4 L12 12 M12 4 L4 12" />
-      <path d="M13 13 H20 V20 H13 Z" />
-      <path d="M12 12 L13 13" />
-    </svg>
-  )
+  // 옆에 서비스 이름이 글로 있어 읽어 주는 이름은 비운다.
+  return <img className="logo" src={logoUrl} width="32" height="32" alt="" />
 }
