@@ -349,12 +349,20 @@ class Converter:
         return it.Curve()
 
     # intersection curves --------------------------------------------------
-    def _on_both(self, p, s1, s2, iters=12):
+    @staticmethod
+    def _projector(surface):
+        """Reusable point-to-surface projector.  Setting one up samples the whole surface, so
+        doing that once per surface instead of once per point is what keeps this fast."""
+        pr = GeomAPI_ProjectPointOnSurf()
+        pr.Init(surface, *surface.Bounds())
+        return pr
+
+    def _on_both(self, p, s1, s2, pr1, pr2, iters=12):
         """Newton-like projection of p onto the intersection of surfaces s1, s2."""
         x = p
         for _ in range(iters):
-            pr1 = GeomAPI_ProjectPointOnSurf(x, s1)
-            pr2 = GeomAPI_ProjectPointOnSurf(x, s2)
+            pr1.Perform(x)
+            pr2.Perform(x)
             if pr1.NbPoints() == 0 or pr2.NbPoints() == 0:
                 return x, False
             q1, q2 = pr1.NearestPoint(), pr2.NearestPoint()
@@ -385,6 +393,7 @@ class Converter:
     def intersection_curve(self, c):
         s1, _ = self.surface(c.surface[0])
         s2, _ = self.surface(c.surface[1])
+        pr1, pr2 = self._projector(s1), self._projector(s2)
         chart = self.node(c.chart)
         pts = [pnt(h) for h in chart.hvec]
         lim0, lim1 = self.node(c.start), self.node(c.end)
@@ -410,7 +419,7 @@ class Converter:
                 mid_guess = gp_Pnt((a.X() + b.X()) / 2, (a.Y() + b.Y()) / 2, (a.Z() + b.Z()) / 2)
                 proj = gp_Pnt()
                 sac.Project(cur, mid_guess, 1e-7, proj, 0.0, True)
-                m, ok = self._on_both(proj, s1, s2)
+                m, ok = self._on_both(proj, s1, s2, pr1, pr2)
                 dev = proj.Distance(m)
                 worst = max(worst, dev)
                 if dev > tol and ok and a.Distance(b) > 1e-4:
@@ -725,6 +734,7 @@ class Converter:
         """Return [(body_index, name, shape, transform or None)] for every body in the file."""
         root = self.node(1)
         out = []
+        built = {}  # a part used several times in an assembly is built only once
         if root.tname == "BODY":
             shp, _ = self.body(root.index)
             out.append((root.index, self.name_of(root.index, "body1"), shp, None))
@@ -736,8 +746,9 @@ class Converter:
                 part = self.node(inst.part)
                 if part.tname != "BODY":
                     raise ConversionError("nested assemblies are not supported")
-                shp, _ = self.body(part.index)
-                out.append((part.index, self.name_of(part.index, f"body{k}"), shp,
+                if part.index not in built:
+                    built[part.index], _ = self.body(part.index)
+                out.append((part.index, self.name_of(part.index, f"body{k}"), built[part.index],
                             self.transform(inst.transform)))
                 inst = self.node(inst.next_in_part)
         elif root.tname == "POINTER_LIS_BLOCK":
@@ -750,47 +761,46 @@ class Converter:
         return out
 
 
-def fix_and_check(shape):
+def _fix(shape, orient_shells):
     sf = ShapeFix_Shape(shape)
     sf.SetPrecision(1e-6)
     sf.SetMinTolerance(1e-7)
     sf.SetMaxTolerance(1e-2)
+    if not orient_shells:
+        sf.FixSolidTool().FixShellOrientationMode = 0
     sf.Perform()
     fixed = sf.Shape()
-    ok = BRepCheck_Analyzer(fixed).IsValid()
-    return fixed, ok, mesh_volume(fixed), sf.Context()
+    return fixed, BRepCheck_Analyzer(fixed).IsValid(), mesh_volume(fixed), sf.Context()
 
 
-def mesh_volume(shape, deflection=0.005):
+def fix_and_check(shape):
+    """Repair the shape, then report (shape, is it valid, volume, context of replacements).
+
+    Working out shell orientation again is slow on solids with inner voids, and Parasolid has
+    already stored it, so it is only done when the result is invalid or inside out."""
+    result = _fix(shape, orient_shells=False)
+    _, ok, volume, _ = result
+    if ok and volume > 0:
+        return result
+    return _fix(shape, orient_shells=True)
+
+
+def mesh_volume(shape, deflection=0.005, angle=0.1):
     """Volume from a fine tessellation.  (OCC's analytic GProp integration is unreliable on
     faces of periodic surfaces trimmed by helical edges, e.g. modelled threads.)"""
     from OCP.BRepMesh import BRepMesh_IncrementalMesh
     from OCP.BRepTools import BRepTools
-    from OCP.TopExp import TopExp_Explorer
-    from OCP.TopAbs import TopAbs_FACE
-    from OCP.TopLoc import TopLoc_Location
-    BRepMesh_IncrementalMesh(shape, deflection, False, 0.1, True)
-    vol = 0.0
-    ex = TopExp_Explorer(shape, TopAbs_FACE)
-    while ex.More():
-        f = TopoDS.Face(ex.Current())
-        loc = TopLoc_Location()
-        tri = BRep_Tool.Triangulation_s(f, loc)
-        if tri is not None:
-            T = loc.Transformation()
-            pts = [tri.Node(i).Transformed(T) for i in range(1, tri.NbNodes() + 1)]
-            rev = f.Orientation() == TopAbs_REVERSED
-            for i in range(1, tri.NbTriangles() + 1):
-                a, b, c = tri.Triangle(i).Get()
-                if rev:
-                    b, c = c, b
-                pa, pb, pc = pts[a - 1], pts[b - 1], pts[c - 1]
-                vol += (pa.X() * (pb.Y() * pc.Z() - pb.Z() * pc.Y())
-                        - pa.Y() * (pb.X() * pc.Z() - pb.Z() * pc.X())
-                        + pa.Z() * (pb.X() * pc.Y() - pb.Y() * pc.X())) / 6.0
-        ex.Next()
+    from OCP.IMeshTools import IMeshTools_Parameters
+    from OCP.Message import Message_ProgressRange
+    par = IMeshTools_Parameters()
+    par.Deflection, par.Angle = deflection, angle
+    # Fewer points inside faces: about twice as fast, and the volume moves by only ~0.001 %.
+    par.DeflectionInterior, par.AngleInterior = 2 * deflection, 5 * angle
+    BRepMesh_IncrementalMesh(shape, par, Message_ProgressRange())
+    props = GProp_GProps()
+    BRepGProp.VolumeProperties_s(shape, props, False, False, True)  # True: use the triangles
     BRepTools.Clean_s(shape)  # drop the triangulation so it is not written to STEP
-    return vol
+    return props.Mass()
 
 
 def write_step(path, assembly_name, parts):
@@ -870,8 +880,11 @@ def convert(src, dst, log=print, report=None):
     cv = Converter(xt)
     out_parts = []
     all_ok = True
+    checked = {}  # body index -> result, for parts used several times
     for bidx, name, shp, tr in cv.parts():
-        fixed, ok, vol, ctx = fix_and_check(shp)
+        if bidx not in checked:
+            checked[bidx] = fix_and_check(shp)
+        fixed, ok, vol, ctx = checked[bidx]
         all_ok &= ok
         # colours: the most common face colour becomes the part colour, others go on faces
         cols = []
