@@ -11,6 +11,7 @@ const py = await loadPyodide()
 await py.loadPackage(join(root, 'public/engine', engine.wheel.file), { messageCallback: () => {} })
 for (const f of engine.pythonFiles) py.FS.writeFile(f, await readFile(join(root, 'converter', f)))
 const run = py.runPython("import sys; sys.path.insert(0, '.'); import web_api; web_api.run")
+const preview = py.runPython('web_api.preview')
 
 async function convert(name) {
   py.FS.writeFile('/tmp/' + name, await readFile(join(root, 'samples', name)))
@@ -31,6 +32,19 @@ for (const p of good.parts) {
 }
 const step = py.FS.readFile('/tmp/out.step', { encoding: 'utf8' })
 assert.ok(step.startsWith('ISO-10303-21;') && step.includes('AUTOMOTIVE_DESIGN'))
+
+// 미리 보기: 쓰기 직전 모양과 다시 읽은 STEP이 같은 크기여야 합니다.
+function previewBox(side) {
+  assert.equal(preview(side, '/tmp/out.step', '/tmp/out.glb'), '')
+  const glb = Buffer.from(py.FS.readFile('/tmp/out.glb'))
+  assert.equal(glb.toString('latin1', 0, 4), 'glTF')
+  const json = JSON.parse(glb.toString('utf8', 20, 20 + glb.readUInt32LE(12)))
+  return json.accessors.filter((a) => a.type === 'VEC3' && a.min).map((a) => [...a.min, ...a.max].map((v) => +(v * 1000).toFixed(3) + 0))
+}
+const before = previewBox('before')
+assert.ok(before.length >= 2)
+assert.deepEqual(previewBox('after'), before)
+assert.equal(py.FS.readFile('/tmp/out.step', { encoding: 'utf8' }), step, '미리 보기가 STEP을 바꾸면 안 됩니다')
 
 assert.equal((await convert('sample-unsupported.x_t')).code, 'UNSUPPORTED')
 assert.equal((await convert('sample-damaged.x_t')).code, 'DAMAGED')

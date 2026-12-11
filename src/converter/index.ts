@@ -7,5 +7,6 @@ export {
   type ConvertErrorCode,
   type ConvertResult,
   type ConvertStage,
+  type Preview,
 } from './types'
 export { useConverter, type EngineStatus, type Job, type JobState } from './useConverter'

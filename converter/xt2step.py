@@ -803,20 +803,29 @@ def mesh_volume(shape, deflection=0.005, angle=0.1):
     return props.Mass()
 
 
-def write_step(path, assembly_name, parts):
-    """parts: list of (name, shape, gp_Trsf or None, default_rgb, [(face, rgb), ...])"""
+def new_document():
+    """An empty document in millimetres."""
     from OCP.TDocStd import TDocStd_Document
     from OCP.TCollection import TCollection_ExtendedString
     from OCP.XCAFApp import XCAFApp_Application
+    from OCP.XCAFDoc import XCAFDoc_DocumentTool
+    doc = TDocStd_Document(TCollection_ExtendedString("XmlOcaf", True))
+    XCAFApp_Application.GetApplication_s().InitDocument(doc)
+    XCAFDoc_DocumentTool.SetLengthUnit_s(doc, 0.001)
+    return doc
+
+
+def write_step(path, assembly_name, parts):
+    """parts: list of (name, shape, gp_Trsf or None, default_rgb, [(face, rgb), ...])
+    Returns the document that was written."""
+    from OCP.TCollection import TCollection_ExtendedString
     from OCP.XCAFDoc import XCAFDoc_DocumentTool, XCAFDoc_ColorType
     from OCP.TDataStd import TDataStd_Name
     from OCP.STEPCAFControl import STEPCAFControl_Writer
     from OCP.Quantity import Quantity_Color, Quantity_TypeOfColor
     from OCP.TopLoc import TopLoc_Location
 
-    doc = TDocStd_Document(TCollection_ExtendedString("XmlOcaf", True))
-    XCAFApp_Application.GetApplication_s().InitDocument(doc)
-    XCAFDoc_DocumentTool.SetLengthUnit_s(doc, 0.001)  # model is in millimetres
+    doc = new_document()
     st = XCAFDoc_DocumentTool.ShapeTool_s(doc.Main())
     ct = XCAFDoc_DocumentTool.ColorTool_s(doc.Main())
     surf = XCAFDoc_ColorType.XCAFDoc_ColorSurf
@@ -855,6 +864,7 @@ def write_step(path, assembly_name, parts):
     if w.Write(path) != IFSelect_RetDone:
         raise ConversionError("STEP write failed")
     _encode_non_ascii(path)
+    return doc
 
 
 def _encode_non_ascii(path):
@@ -872,8 +882,9 @@ def _encode_non_ascii(path):
         fh.write(text)
 
 
-def convert(src, dst, log=print, report=None):
-    """Convert src to dst. If `report` is a list, one dict per part is appended to it."""
+def convert(src, dst, log=print, report=None, keep=None):
+    """Convert src to dst. If `report` is a list, one dict per part is appended to it.
+    If `keep` is a list, the written document is appended to it (for the preview)."""
     from OCP.TopAbs import TopAbs_FACE
     xt = XTFile(src)
     log(f"read {src}: {len(xt.nodes)} nodes ({xt.modeller.split('version')[-1].strip()})")
@@ -906,7 +917,9 @@ def convert(src, dst, log=print, report=None):
     log(f"  intersection curves approximated within {cv.max_isect_dev:.1e} mm")
     asm_name = src.replace("\\", "/").rsplit("/", 1)[-1].rsplit(".", 1)[0]
     asm_name = unicodedata.normalize("NFC", asm_name)  # macOS may give decomposed Hangul
-    write_step(dst, asm_name, out_parts)
+    doc = write_step(dst, asm_name, out_parts)
+    if keep is not None:
+        keep.append(doc)
     log(f"wrote {dst}")
     return all_ok
 

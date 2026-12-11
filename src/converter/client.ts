@@ -2,12 +2,15 @@ import {
   ConvertError,
   type ConvertResult,
   type ConvertStage,
+  type Preview,
   type WorkerRequest,
   type WorkerResponse,
 } from './types'
 
 export interface ConvertOptions {
   onStage?: (stage: ConvertStage) => void
+  /** 변환이 끝난 뒤 미리 보기가 채워질 때마다 부릅니다. 마지막은 status가 ready 또는 failed입니다. */
+  onPreview?: (preview: Preview) => void
   signal?: AbortSignal
 }
 
@@ -45,6 +48,8 @@ export function createConverter(): Converter {
   let engine: Engine | null = null
   let queue: Promise<unknown> = Promise.resolve()
   let disposed = false
+  /** 변환은 끝났고 미리 보기를 만드는 중인 워커 */
+  const previewing = new Set<Worker>()
 
   const getEngine = () => (engine ??= startEngine())
   // 변환이 끝날 때마다 워커를 새로 띄웁니다. 웹어셈블리 메모리는 한 번 늘면 줄지 않기 때문입니다.
@@ -53,7 +58,28 @@ export function createConverter(): Converter {
     engine = null
   }
 
-  async function run(file: File, { onStage, signal }: ConvertOptions): Promise<ConvertResult> {
+  /** 변환을 마친 워커를 떼어 내 미리 보기까지 맡깁니다. 그동안 다음 파일은 새 워커가 변환합니다. */
+  function collectPreview(worker: Worker, { onPreview, signal }: ConvertOptions) {
+    let preview: Preview = { status: 'loading' }
+    engine = null
+    previewing.add(worker)
+    const end = (status: 'ready' | 'failed') => {
+      if (!previewing.delete(worker)) return
+      worker.terminate()
+      if (!disposed && !signal?.aborted) onPreview?.({ ...preview, status })
+    }
+    signal?.addEventListener('abort', () => end('failed'), { once: true })
+    worker.addEventListener('error', () => end('failed'))
+    worker.addEventListener('message', ({ data }: MessageEvent<WorkerResponse>) => {
+      if (data.type === 'preview') {
+        preview = { ...preview, [data.side]: data.bytes }
+        onPreview?.(preview)
+      }
+      if (data.type === 'previewEnd') end(data.ok ? 'ready' : 'failed')
+    })
+  }
+
+  async function run(file: File, { onStage, onPreview, signal }: ConvertOptions): Promise<ConvertResult> {
     const stopIfAborted = () => {
       if (disposed || signal?.aborted) throw new ConvertError('CANCELLED')
     }
@@ -76,6 +102,7 @@ export function createConverter(): Converter {
             if (data.type === 'stage') onStage?.(data.stage)
             if (data.type === 'failed') reject(new ConvertError(data.code, data.detail))
             if (data.type === 'done') {
+              if (onPreview) collectPreview(current.worker, { onPreview, signal })
               resolve({
                 fileName: stepName(file.name),
                 step: new Blob([data.bytes], { type: 'model/step' }),
@@ -106,6 +133,8 @@ export function createConverter(): Converter {
     dispose() {
       disposed = true
       recycle()
+      for (const worker of previewing) worker.terminate()
+      previewing.clear()
     },
   }
 }
