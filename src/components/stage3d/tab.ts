@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useSyncExternalStore } from 'react'
 import type { Job } from '../../converter'
 import { TAB_TEXT } from '../../messages'
+import favicon from '../../assets/logo/favicon.svg?raw'
 
 export type Theme = 'system' | 'light' | 'dark'
 
@@ -19,11 +20,10 @@ export function useResolvedTheme(theme: Theme): 'light' | 'dark' {
   return theme === 'system' ? (systemDark ? 'dark' : 'light') : theme
 }
 
+// 변환 중: 탭 아이콘 오른쪽 아래에 점을 얹는다. 흰 테두리라 밝은 탭·어두운 탭 모두에서 보인다.
 const DOT_ICON =
   'data:image/svg+xml,' +
-  encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#0d0e10"/><path d="M7 8l9 9M16 8l-9 9" stroke="#f3f3f1" stroke-width="3"/><circle cx="23" cy="23" r="7" fill="#f2600f"/></svg>',
-  )
+  encodeURIComponent(favicon.replace('</svg>', '<circle cx="49" cy="49" r="12" fill="#0d0e10" stroke="#fff" stroke-width="4"/></svg>'))
 
 let asked = false
 

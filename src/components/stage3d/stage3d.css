@@ -375,11 +375,8 @@
   font-size: 15px;
   font-weight: 600;
 }
-.logo path {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
+.logo {
+  display: block;
 }
 .corner-tr {
   top: 8px;

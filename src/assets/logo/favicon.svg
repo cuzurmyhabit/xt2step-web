@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="xt2step">
+<polygon fill="#d5dae0" stroke="#d5dae0" stroke-width=".25" stroke-linejoin="round" points="14.45,10.38 31.35,20.13 17.99,27.84 1.09,18.09"/>
+<polygon fill="#a3aab4" stroke="#a3aab4" stroke-width=".25" stroke-linejoin="round" points="1.09,25.65 17.99,35.40 17.99,27.84 1.09,18.09"/>
+<polygon fill="#767d88" stroke="#767d88" stroke-width=".25" stroke-linejoin="round" points="31.35,27.69 17.99,35.40 17.99,27.84 31.35,20.13"/>
+<polygon fill="#ff7f3c" stroke="#ff7f3c" stroke-width=".25" stroke-linejoin="round" points="17.25,38.40 30.60,46.11 14.45,55.44 1.09,47.73"/>
+<polygon fill="#f2600f" stroke="#f2600f" stroke-width=".25" stroke-linejoin="round" points="1.09,55.29 14.45,63.00 14.45,55.44 1.09,47.73"/>
+<polygon fill="#ff7f3c" stroke="#ff7f3c" stroke-width=".25" stroke-linejoin="round" points="33.40,19.70 46.75,27.41 30.60,36.74 17.25,29.03"/>
+<polygon fill="#f2600f" stroke="#f2600f" stroke-width=".25" stroke-linejoin="round" points="17.25,38.40 30.60,46.11 30.60,36.74 17.25,29.03"/>
+<polygon fill="#ff7f3c" stroke="#ff7f3c" stroke-width=".25" stroke-linejoin="round" points="49.55,1.00 62.91,8.71 46.75,18.04 33.40,10.33"/>
+<polygon fill="#f2600f" stroke="#f2600f" stroke-width=".25" stroke-linejoin="round" points="33.40,19.70 46.75,27.41 46.75,18.04 33.40,10.33"/>
+<polygon fill="#b5430a" stroke="#b5430a" stroke-width=".25" stroke-linejoin="round" points="14.45,63.00 14.45,55.44 30.60,46.11 30.60,36.74 46.75,27.41 46.75,18.04 62.91,8.71 62.91,16.27 30.60,53.67"/>
+<polygon fill="#d5dae0" stroke="#d5dae0" stroke-width=".25" stroke-linejoin="round" points="46.01,28.60 62.91,38.35 49.55,46.06 32.65,36.31"/>
+<polygon fill="#a3aab4" stroke="#a3aab4" stroke-width=".25" stroke-linejoin="round" points="32.65,43.87 49.55,53.62 49.55,46.06 32.65,36.31"/>
+<polygon fill="#767d88" stroke="#767d88" stroke-width=".25" stroke-linejoin="round" points="62.91,45.91 49.55,53.62 49.55,46.06 62.91,38.35"/>
+</svg>
