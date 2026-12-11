@@ -4,16 +4,16 @@ import type { Preview } from '../../converter'
 import { STAGE3D_TEXT as T } from '../../messages'
 import type { PreviewViewer } from './preview-viewer'
 
-/** key로 파일마다 새로 만든다. onShown은 첫 그림이 나왔을 때 한 번 부른다. */
-export function FilePreview({ preview, dark, onShown }: { preview: Preview; dark: boolean; onShown: () => void }) {
+/** key로 파일마다 새로 만든다. onShown은 첫 그림이 나왔을 때, onBroken은 그리지 못했을 때 부른다. */
+export function FilePreview({ preview, dark, onShown, onBroken }: { preview: Preview; dark: boolean; onShown: () => void; onBroken: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const viewer = useRef<PreviewViewer | null>(null)
   const [shown, setShown] = useState(false)
   const [afterShown, setAfterShown] = useState(false)
   const [afterFailed, setAfterFailed] = useState(false)
-  const latest = useRef({ dark, onShown })
+  const latest = useRef({ dark, onShown, onBroken })
   useEffect(() => {
-    latest.current = { dark, onShown }
+    latest.current = { dark, onShown, onBroken }
     viewer.current?.setDark(dark)
   })
 
@@ -31,7 +31,10 @@ export function FilePreview({ preview, dark, onShown }: { preview: Preview; dark
         setShown(true)
         latest.current.onShown()
       })
-      .catch((e) => console.warn('미리 보기를 그리지 못했습니다:', e))
+      .catch((e) => {
+        console.warn('미리 보기를 그리지 못했습니다:', e)
+        if (alive) latest.current.onBroken()
+      })
     return () => {
       alive = false
       viewer.current?.dispose()

@@ -49,6 +49,9 @@ export function Stage3D({ engine, jobs, onFiles, onRemove, theme = 'system', loa
   const preview = job?.status === 'done' ? job.preview : undefined
   const [shownId, setShownId] = useState<string | null>(null)
   const realShown = !!preview?.before && shownId === job?.id
+  // 모양은 받았지만 아직 그리는 중일 수 있다. 정말 실패했을 때만 실패라고 쓴다.
+  const [brokenId, setBrokenId] = useState<string | null>(null)
+  const previewBroken = (!!preview && preview.status !== 'loading' && !preview.before) || (!!job && brokenId === job.id)
   const waiting = jobs.filter((j) => j.status === 'waiting')
 
   const addFiles = (files: File[]) => {
@@ -114,8 +117,8 @@ export function Stage3D({ engine, jobs, onFiles, onRemove, theme = 'system', loa
         <GiantStep result={job?.status === 'done' ? job.result : null} />
 
         <Model state={{ phase, invalid, dark, jobKey: job?.id ?? '' }} loadViewer={loadViewer} />
-        {job && preview?.before && <FilePreview key={job.id} preview={preview} dark={dark} onShown={() => setShownId(job.id)} />}
-        {preview && !realShown && <p className="pv-note">{preview.status === 'loading' ? T.previewWait : T.previewFailed}</p>}
+        {job && preview?.before && <FilePreview key={job.id} preview={preview} dark={dark} onShown={() => setShownId(job.id)} onBroken={() => setBrokenId(job.id)} />}
+        {preview && !realShown && <p className="pv-note">{previewBroken ? T.previewFailed : T.previewWait}</p>}
 
         <span className="reg reg-l" aria-hidden="true" />
         <span className="reg reg-r" aria-hidden="true" />

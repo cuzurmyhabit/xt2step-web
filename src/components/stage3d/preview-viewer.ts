@@ -218,7 +218,8 @@ export function createPreview(canvas: HTMLCanvasElement, dark: boolean): Preview
       const place = fit
       root.traverse((o) => {
         if (!(o instanceof Mesh)) return
-        const g = o.geometry.applyMatrix4(new Matrix4().multiplyMatrices(place, o.matrixWorld))
+        // 여러 번 쓰인 부품은 모양 데이터를 함께 쓴다. 복사하지 않으면 이동이 겹쳐 엉뚱한 곳으로 간다.
+        const g = o.geometry.clone().applyMatrix4(new Matrix4().multiplyMatrices(place, o.matrixWorld))
         const old = o.material as MeshStandardMaterial
         sides[side].add(new Mesh(g, material(old.color)))
         old.dispose()
