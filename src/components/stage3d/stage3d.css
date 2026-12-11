@@ -1,0 +1,909 @@
+/*
+ * "3D 무박스". 기준: local/design-brief.md 8번 + 사용성 규칙.
+ * 박스 금지: 카드·둥근 상자·유리 패널 없음. 구분은 가는 선과 여백. 버튼만 알약.
+ * 글꼴: Pretendard 서브셋(OFL, 저장소 안 파일, KS X 1001 한글 2,350자 포함 확인).
+ */
+@font-face {
+  font-family: 'Pretendard';
+  font-weight: 400;
+  font-display: swap;
+  src: url('../../assets/fonts/pretendard/Pretendard-Regular.subset.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Pretendard';
+  font-weight: 600;
+  font-display: swap;
+  src: url('../../assets/fonts/pretendard/Pretendard-SemiBold.subset.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Pretendard';
+  font-weight: 700;
+  font-display: swap;
+  src: url('../../assets/fonts/pretendard/Pretendard-Bold.subset.woff2') format('woff2');
+}
+
+.s3d {
+  --bg: light-dark(#f3f3f1, #08090b);
+  --ink: light-dark(#0d0e10, #eceef1);
+  --ink-2: light-dark(#55585e, #a3a8b0);
+  --rule: light-dark(#d3d3ce, #2a2d33);
+  --ghost: light-dark(#e2e2de, #15171b);
+  --orange: light-dark(#f2600f, #ff7a2f);
+  --on-orange: #0d0e10;
+  --red: light-dark(#b3261e, #ff8a80);
+  --mono: ui-monospace, 'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace;
+
+  min-height: 100vh;
+  padding: 0 32px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Pretendard', system-ui, -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  font-size: 17px;
+  line-height: 24px;
+  font-variant-numeric: tabular-nums;
+}
+.s3d[data-scheme='light'] {
+  color-scheme: light;
+}
+.s3d[data-scheme='dark'] {
+  color-scheme: dark;
+}
+.s3d > * {
+  max-width: 1280px;
+  margin-right: auto;
+  margin-left: auto;
+}
+.s3d-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.s3d .mono {
+  font-family: var(--mono);
+}
+.s3d h1,
+.s3d p,
+.s3d ol {
+  margin: 0;
+}
+.s3d ol {
+  padding: 0;
+  list-style: none;
+}
+.s3d li {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+/* 버튼: 알약, 글자 있음, 44px 이상(큰 것 54px) */
+.s3d .pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 20px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.s3d .pill:active {
+  transform: scale(0.97);
+}
+.s3d .pill.big {
+  min-height: 54px;
+  padding: 12px 32px;
+  font-size: 19px;
+}
+.s3d .pill.black {
+  background: var(--ink);
+  color: var(--bg);
+}
+.s3d .pill.orange {
+  border-color: var(--orange);
+  background: var(--orange);
+  color: var(--on-orange);
+  font-weight: 700;
+}
+.s3d button:focus-visible,
+.s3d summary:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 3px;
+}
+
+/* ── 무대 ───────────────────────────── */
+.stage {
+  position: relative;
+  height: clamp(480px, 64vh, 680px);
+  margin-top: 16px;
+  overflow: hidden;
+  transition: height 600ms var(--ease-in-out);
+}
+/* 파일이 없을 때는 무대가 화면을 거의 다 쓴다. */
+.stage[data-empty='true'] {
+  height: clamp(480px, calc(100vh - var(--dev-offset, 0px) - 120px), 860px);
+}
+.giant {
+  position: absolute;
+  z-index: 0;
+  font-weight: 700;
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  pointer-events: none;
+  user-select: none;
+}
+.giant-xt {
+  top: 56px;
+  left: -8px;
+  color: var(--ghost);
+  font-size: clamp(120px, 17vw, 240px);
+}
+.giant-step {
+  top: 184px;
+  right: 8px; /* 기울인 글자 끝이 무대 밖으로 잘리지 않게 */
+  color: var(--orange);
+  font-size: clamp(96px, 11vw, 160px);
+  transform: rotate(-2deg);
+  transform-origin: 70% 60%;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+.stage[data-done='true'] .giant-step {
+  opacity: 0.25;
+}
+.giant-step[data-stamp='true'] {
+  animation: step-stamp var(--dur-slow) var(--ease-out);
+}
+@keyframes step-stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.35) rotate(-9deg);
+  }
+  60% {
+    opacity: 1;
+  }
+}
+.model {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+}
+/* 바닥 빛이 무대 끝에서 잘려 보이지 않게 */
+.model-canvas {
+  mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 78%, transparent);
+}
+.model-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.model-canvas:active {
+  cursor: grabbing;
+}
+/* 정지 그림 ↔ 3D는 겹쳐서 바뀐다. */
+.model-canvas,
+.still {
+  transition: opacity 700ms var(--ease-out);
+}
+.model[data-mode='still'] .model-canvas,
+.model[data-mode='3d'] .still {
+  opacity: 0;
+  pointer-events: none;
+}
+.model[data-mode='3d'] .still path {
+  animation: none;
+}
+
+/* 정지 그림 */
+.still {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  width: min(560px, 64%);
+  overflow: visible;
+  transform: translate(-50%, -50%);
+}
+.still path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.still[data-phase='loading'] path {
+  stroke: var(--orange);
+  stroke-dasharray: 1;
+  animation: still-pen 2.4s var(--ease-in-out) infinite;
+}
+@keyframes still-pen {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  50% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -1;
+  }
+}
+.still[data-phase='failed'] path {
+  stroke: var(--ink-2);
+  stroke-dasharray: 0.05 0.025;
+}
+.still[data-phase='idle'] path {
+  stroke: var(--ink-2);
+}
+
+/* 실제 파일 미리 보기: 왼쪽 x_t, 오른쪽 STEP */
+.pv {
+  position: absolute;
+  z-index: 2;
+  top: 56px;
+  right: 0;
+  bottom: 184px;
+  left: 0;
+  padding-top: 32px; /* 제목 자리. 확대해도 모형에 가리지 않는다 */
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 700ms var(--ease-out);
+}
+.pv[data-shown='true'] {
+  opacity: 1;
+  pointer-events: auto;
+}
+.pv-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.pv-canvas:active {
+  cursor: grabbing;
+}
+.pv-canvas:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: -3px;
+}
+.pv-cap,
+.pv-wait {
+  position: absolute;
+  width: 50%;
+  text-align: center;
+  pointer-events: none;
+}
+.pv-cap {
+  top: 0;
+  font-weight: 700;
+}
+.pv-before {
+  left: 0;
+}
+.pv-after,
+.pv-wait {
+  right: 0;
+}
+.pv-wait {
+  top: 50%;
+  padding: 0 16px;
+  color: var(--ink-2);
+}
+.pv-note {
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  bottom: 24px;
+  left: 0;
+  width: 320px;
+  margin: 0 auto !important;
+  color: var(--ink-2);
+  font-size: 15px;
+  text-align: center;
+}
+/* 실제 모양이 나오면 예시 기어와 큰 글자는 물러난다. */
+.stage .model {
+  transition:
+    opacity 700ms var(--ease-out),
+    display 700ms allow-discrete;
+}
+.stage[data-real='true'] .model {
+  display: none;
+  opacity: 0;
+}
+.stage[data-real='true'] .giant,
+.stage[data-real='true'] .reg {
+  opacity: 0;
+}
+
+/* 기준점 "+" */
+.reg {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  width: 16px;
+  height: 16px;
+  margin-top: -8px;
+}
+.reg::before,
+.reg::after {
+  position: absolute;
+  background: var(--ink-2);
+  content: '';
+}
+.reg::before {
+  top: 7.5px;
+  left: 0;
+  width: 16px;
+  height: 1px;
+}
+.reg::after {
+  top: 0;
+  left: 7.5px;
+  width: 1px;
+  height: 16px;
+}
+.reg-l {
+  left: 0;
+}
+.reg-r {
+  right: 0;
+}
+
+/* 구석 글 */
+.corner {
+  position: absolute;
+  z-index: 4;
+}
+.corner-tl {
+  top: 16px;
+  left: 0;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 15px;
+  font-weight: 600;
+}
+.logo path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+.corner-tr {
+  top: 8px;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-end;
+  font-size: 15px;
+  text-align: right;
+}
+.tr-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: flex-end;
+}
+.engine-short {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 700;
+}
+.engine-short::before {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--orange);
+  content: '';
+}
+.engine-note {
+  max-width: 360px;
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.offline {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+.offline i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.corner-bl {
+  bottom: 24px;
+  left: 0;
+  max-width: min(560px, 50%);
+}
+.corner-br {
+  right: 0;
+  bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+  max-width: 40%;
+  text-align: right;
+}
+.meta {
+  color: var(--ink-2);
+  font-size: 15px;
+}
+.s-title {
+  margin-top: 4px;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 36px;
+}
+.s-file {
+  overflow: hidden;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 32px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.timer {
+  margin: 8px 0;
+  font-size: clamp(44px, 5vw, 68px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.timer[data-live='false'] {
+  color: var(--ink-2);
+}
+.guide {
+  height: 24px;
+  margin-bottom: 12px;
+  overflow: hidden;
+  color: var(--ink-2);
+}
+.guide-line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  animation: guide-in var(--dur-slow) var(--ease-out);
+}
+.guide-line[data-first='true'] {
+  animation: none;
+}
+@keyframes guide-in {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+.how {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-top: 16px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+/* 단계 3개: 글자 + 밑줄이 차오름(현재 = 주황) */
+.steps3 {
+  display: flex;
+  gap: 24px;
+}
+.steps3 li {
+  position: relative;
+  padding-bottom: 8px;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+.steps3 .bar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: var(--rule);
+}
+.steps3 .bar::after {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  content: '';
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.steps3 li[data-at='past'] .bar::after {
+  transform: none;
+}
+.steps3 li[data-at='now'] {
+  color: var(--ink);
+  font-weight: 700;
+}
+.steps3 li[data-at='now'] .bar::after {
+  background: var(--orange);
+  transform: none;
+  animation: bar-fill var(--dur-slow) var(--ease-out);
+}
+@keyframes bar-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+/* 지금 단계: 밝은 빛이 줄 위를 계속 지나간다(남은 시간을 뜻하지 않음). */
+.steps3 li[data-at='now'] .bar {
+  overflow: hidden;
+}
+.steps3 li[data-at='now'] .bar::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, light-dark(#fff, #ffe3d2), transparent);
+  content: '';
+  transform: translateX(-100%);
+  animation: bar-run 1.6s var(--ease-in-out) infinite;
+}
+@keyframes bar-run {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.warn-line {
+  margin-top: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--red);
+  color: var(--red);
+  font-weight: 600;
+}
+.warn-line .pill {
+  margin-left: 8px;
+}
+.failed > p + p {
+  margin-top: 4px;
+}
+.fail-why {
+  margin-top: 8px;
+}
+.s3d .retry {
+  margin-top: 12px;
+}
+.detail {
+  margin-top: 4px;
+  color: var(--ink-2);
+  font-size: 15px;
+}
+.detail summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+}
+.detail code {
+  display: block;
+  font-family: var(--mono);
+  overflow-wrap: anywhere;
+}
+.br-done {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+}
+.br-hint {
+  max-width: 340px;
+  font-size: 17px;
+  font-weight: 700;
+}
+.br-sub {
+  color: var(--ink-2);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+/* 놓는 중: 무대 가운데 주황 십자선 + 글(상자 없음) */
+.stage::before,
+.stage::after {
+  position: absolute;
+  z-index: 5;
+  background: var(--orange);
+  content: '';
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.stage::before {
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 1px;
+}
+.stage::after {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+}
+.drop-hint {
+  position: absolute;
+  z-index: 6;
+  top: calc(50% + 16px);
+  left: calc(50% + 16px);
+  font-size: 24px;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+.stage[data-over='true']::before,
+.stage[data-over='true']::after,
+.stage[data-over='true'] .drop-hint {
+  opacity: 1;
+}
+
+/* ── 대기열 컨베이어: 이름표가 오른쪽→왼쪽으로 흐름 ── */
+.conveyor {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  margin-top: 16px;
+  padding: 8px 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.conveyor-count {
+  font-weight: 700;
+  white-space: nowrap;
+}
+.conveyor-track {
+  overflow: hidden;
+}
+.conveyor-belt {
+  display: flex;
+  width: max-content;
+  animation: belt var(--dur) linear infinite;
+}
+.conveyor-set {
+  display: flex;
+  gap: 32px;
+  padding-right: 32px;
+}
+.tag {
+  display: inline-flex;
+  gap: 8px;
+  max-width: 280px;
+  color: var(--ink-2);
+  font-size: 15px;
+  white-space: nowrap;
+}
+.tag-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@keyframes belt {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .conveyor-belt {
+    animation: none;
+  }
+}
+
+/* ── 목록: 가는 선으로 나눈 행 ─────────── */
+.rows {
+  margin-top: 24px;
+}
+.rows-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--ink);
+}
+.rows-head > p {
+  color: var(--ink-2);
+  font-size: 15px;
+}
+.rows-add {
+  margin-right: auto;
+}
+.save-all {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: flex-end;
+}
+.rows-list {
+  position: relative; /* offsetTop 기준 */
+}
+.s3d .row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--rule);
+}
+.s3d .row[data-selected='true'] {
+  box-shadow: inset 3px 0 0 var(--orange);
+}
+.s3d .row-pick {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  min-height: 56px;
+  padding: 4px 8px 4px 16px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  white-space: normal;
+  cursor: pointer;
+}
+.row-no {
+  color: var(--ink-2);
+}
+.row[data-selected='true'] .row-no {
+  color: var(--ink);
+  font-weight: 700;
+}
+.row-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.row-state {
+  font-size: 15px;
+  white-space: nowrap;
+}
+.st-sub {
+  color: var(--ink-2);
+}
+.st-bad {
+  color: var(--red);
+  font-weight: 700;
+}
+.st-live {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+.st-live i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--orange);
+}
+
+.s3d-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  margin-top: 32px;
+  padding: 16px 0 32px;
+  border-top: 1px solid var(--rule);
+  color: var(--ink-2);
+  font-size: 15px;
+}
+
+/* ── 1366×(600 이상): 무대는 그대로, 목록만 안에서 스크롤 ── */
+@media (min-width: 1366px) and (min-height: 600px) {
+  .s3d {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - var(--dev-offset, 0px));
+    min-height: 0;
+    overflow: hidden;
+  }
+  .s3d > .stage {
+    flex: none;
+    width: 100%;
+  }
+  .below {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .rows-head {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    padding-top: 8px;
+    background: var(--bg);
+  }
+}
+
+/* ── 좁은 화면 ───────────────────────── */
+@media (max-width: 899px) {
+  .s3d {
+    padding: 0 16px;
+  }
+  /* 위는 부품 자리로 비우고, 글과 버튼은 그 아래에 차례로 쌓는다. 글이 길면 무대가 늘어난다. */
+  .stage,
+  .stage[data-empty='true'] {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    justify-content: flex-end;
+    height: auto;
+    min-height: 760px;
+    padding: 470px 0 16px;
+  }
+  .reg {
+    display: none;
+  }
+  .corner-tr {
+    top: 48px;
+    right: auto;
+    left: 0;
+    flex-wrap: wrap;
+  }
+  .model {
+    top: 130px;
+    bottom: auto;
+    height: 330px;
+  }
+  .pv {
+    top: 130px;
+    bottom: auto;
+    height: 330px;
+  }
+  .pv-note {
+    position: relative;
+    bottom: auto;
+    order: -1;
+    width: auto;
+  }
+  .still {
+    top: 50%;
+    width: 72%;
+  }
+  .corner-bl,
+  .corner-br {
+    position: relative;
+    bottom: auto;
+    max-width: none;
+  }
+  .corner-br {
+    align-items: stretch;
+    text-align: left;
+  }
+  .br-done {
+    align-items: stretch;
+  }
+  .giant-step {
+    top: 320px;
+  }
+  .s3d .row-pick {
+    grid-template-columns: 32px minmax(0, 1fr);
+  }
+  .row-state {
+    grid-column: 2;
+  }
+}

@@ -7,6 +7,8 @@ Implements the transmit-file layout described in the public
   * terminator: type 1, index 0
 Embedded schemas (Parasolid V14+) are expressed as edits against the
 V13 base schema SCH_13006, which is reproduced in BASE_SCHEMA below.
+Files without an embedded schema use the layout of their own schema version;
+plain_schema() knows how those differ from the base.
 """
 
 from __future__ import annotations
@@ -130,6 +132,81 @@ BASE_SCHEMA: dict[int, tuple[str, list]] = {
 }
 
 
+def _insert(fields, after, spec):
+    """Put new fields behind the field called `after` (None: at the end)."""
+    at = len(fields) if after is None else [n for n, _, _ in fields].index(after) + 1
+    fields[at:at] = _f(spec)
+
+
+def plain_schema(ntype: int, version: int):
+    """Layout of a node type in a file without an embedded schema.
+
+    `version` is the last part of the schema key (12006 for SCH_1200000_12006).  The newer
+    layouts come from the schemas that files with an embedded schema describe themselves."""
+    if ntype == 176 and version >= 32000:
+        return "PART_XMT_BLOCK", _f("n_entries:d index_map_offset:d index_map:p schema_embedding_map:p "
+                                    "mesh_offset_data:p entries:p[]")
+    if ntype == 204 and version >= 30000:
+        return "INTERSECTION_DATA", _f("uv_type:u values:f[]")
+    if ntype not in BASE_SCHEMA:
+        raise XTError(f"unknown node type {ntype}")
+    name, base = BASE_SCHEMA[ntype]
+    f = list(base)
+    if name == "LIST":
+        if version < 13000:
+            _insert(f, None, "finger_block:p finger_index:d" + (" notransmit:l" if version >= 9008 else ""))
+        elif version > 13006:
+            f = _f("node_id:d list_type:u notransmit:l owner:p next:p previous:p list_length:d "
+                   "block_length:d finger_index:d finger_block:p list_block:p")
+    elif name == "BODY":
+        if version < 10000:
+            f = [x for x in f if x[0] != "nom_geom_state"]
+        if version >= 19000:
+            _insert(f, None, "index_map_offset:d index_map:p node_id_index_map:p schema_embedding_map:p")
+        if version >= 25000:
+            _insert(f, None, "child:p lowest_node_id:d")
+        if 26000 <= version < 28000:
+            _insert(f, "vertex", "boundary_mesh:p")
+        if version >= 28000:
+            _insert(f, "point", "mesh:p polyline:p")
+            _insert(f, "boundary_point", "boundary_mesh:p boundary_polyline:p")
+        if version >= 31000:
+            _insert(f, None, "mesh_offset_data:p")
+        if version >= 33000:
+            _insert(f, "attribute_chains", "lattice:p")
+        if version >= 34000:
+            _insert(f, "shell", "boundary_lattice:p")
+    elif name == "FIN" and version < 11000:
+        f = [x for x in f if x[0] != "attributes_groups"]
+    elif name == "CURVE_DATA" and version < 11000:
+        f = f[:1]
+    elif name == "ATTRIB_DEF":
+        owners = 13 if version < 11000 else 14 if version < 34000 else 16 if version < 36000 else 17
+        f = [(n, t, owners if n == "legal_owners" else k) for n, t, k in f
+             if n != "field_names" or version >= 12100]
+    elif name == "ASSEMBLY":
+        if version >= 28000:
+            _insert(f, "point", "mesh:p polyline:p")
+        if version >= 31000:
+            _insert(f, None, "mesh_offset_data:p")
+        if version >= 33000:
+            _insert(f, "list", "lattice:p")
+    elif name == "REGION":
+        if version >= 25000:
+            _insert(f, None, "owner:p")
+        if version >= 34000:
+            _insert(f, "shell", "frame:p")
+    elif name == "POINTER_LIS_BLOCK" and version >= 19000:
+        _insert(f, "n_entries", "index_map_offset:d")
+    elif name == "LIMIT" and version >= 28000:
+        _insert(f, "type", "term_use:c")
+    elif name == "INTERSECTION" and version >= 30000:
+        _insert(f, None, "intersection_data:p")
+    elif name == "TRANSFORM" and version >= 33000:
+        _insert(f, None, "precision:p")
+    return name, f
+
+
 @dataclass
 class Node:
     ntype: int
@@ -238,6 +315,7 @@ class XTFile:
         self.schema_key = st.short_string()
         parts = self.schema_key.split("_")
         self.embedded = len(parts) >= 4
+        self.schema_version = int(parts[2]) if len(parts) > 2 and parts[2].isdigit() else 13006
         if self.embedded:
             self.max_node_types = st.int()
         self.usfld_size = st.int()
@@ -249,7 +327,7 @@ class XTFile:
         if ntype in self.schema:
             return self.schema[ntype]
         if not self.embedded:
-            name, flds = BASE_SCHEMA[ntype]
+            name, flds = plain_schema(ntype, self.schema_version)
             self.schema[ntype] = (name, [(n, t, k, True) for n, t, k in flds])
             return self.schema[ntype]
         n = st.int()

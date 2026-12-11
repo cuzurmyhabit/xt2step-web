@@ -9,6 +9,22 @@
   --key-ink: light-dark(#fff, #1b1207);
   --good: light-dark(#1c6b3f, #6fcf97);
   --bad: light-dark(#a82020, #ff8f87);
+  /* 모션 (DESIGN.md "모션") */
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 420ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0ms !important;
+  }
 }
 * {
   box-sizing: border-box;
@@ -25,6 +41,10 @@ main {
   max-width: 720px;
   margin: 0 auto;
   padding: 48px 20px 64px;
+}
+main.full {
+  max-width: none;
+  padding: 0;
 }
 h1 {
   margin: 0 0 8px;
@@ -104,6 +124,59 @@ li {
   display: block;
   color: var(--sub);
 }
+.state.converting {
+  color: var(--ink);
+}
+.elapsed {
+  font-variant-numeric: tabular-nums;
+}
+.muted {
+  color: var(--sub);
+}
+.row-full {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+/* 경고 줄. 옅은 바탕(--warn-bg)은 DESIGN.md 제안 승인 전이라 아직 정의하지 않았다. */
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 7px;
+  background: var(--warn-bg, transparent);
+  color: var(--bad);
+  font-size: 14.5px;
+}
+.notice p {
+  flex: 1 1 12em;
+}
+.notice .icon {
+  flex: none;
+}
+.notice button {
+  color: var(--ink);
+}
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 20px;
+  color: var(--sub);
+  font-size: 14.5px;
+}
+.summary + ul {
+  margin-top: 12px;
+}
+button.more {
+  margin-top: 8px;
+  padding: 4px 12px;
+  font-size: 14px;
+}
 .good {
   color: var(--good);
 }
@@ -137,7 +210,6 @@ button:focus-visible {
   outline-offset: 2px;
 }
 table {
-  grid-column: 1 / -1;
   width: 100%;
   margin-top: 10px;
   border-collapse: collapse;
@@ -153,10 +225,25 @@ td {
 th {
   color: var(--sub);
 }
+th,
+.num {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
 .num {
   padding-right: 0;
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+/* 카드마다 숫자 칸 위치가 같도록 고정 폭. */
+table.parts {
+  table-layout: fixed;
+}
+.parts .col-faces {
+  width: 5em;
+}
+.parts .col-volume {
+  width: 8.5em;
 }
 @media (max-width: 520px) {
   li {

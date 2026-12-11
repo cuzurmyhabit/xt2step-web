@@ -19,6 +19,7 @@ yarn dev
 | 샘플 | 나와야 하는 결과 |
 |---|---|
 | `sample-assembly.x_t` | 성공. 부품 2개(BLOCK, PIN) |
+| `sample-rounded.x_t` | 성공. 구버전 형식, 모서리 하나를 둥글린 블록 |
 | `sample-unsupported.x_t` | 지원하지 않는 형상 오류 |
 | `sample-damaged.x_t` | 손상된 파일 오류 |
 
@@ -26,7 +27,7 @@ yarn dev
 
 1. [docs/SERVICE.md](docs/SERVICE.md)에서 무엇을 만드는 서비스인지 확인하세요.
 2. [docs/FRONTEND.md](docs/FRONTEND.md)에서 변환 훅 사용법과 화면 요구사항을 확인하세요.
-3. [`src/App.tsx`](src/App.tsx)와 [`src/index.css`](src/index.css)를 고치면 됩니다. 지금 화면은 모든 기능이 동작하는 기본 화면이니 디자인은 자유롭게 바꾸세요.
+3. 서비스 화면은 [`src/components/stage3d/`](src/components/stage3d)에 있습니다. [`src/App.tsx`](src/App.tsx)가 변환 훅과 이어 줍니다.
 
 변환 기능은 훅 하나로 쓸 수 있습니다.
 
@@ -49,7 +50,10 @@ const { engine, jobs, addFiles, removeJob } = useConverter()
 
 ```text
 src/
-  App.tsx, index.css     화면 (여기를 고치세요)
+  App.tsx                변환 훅과 서비스 화면 연결
+  components/stage3d/    서비스 화면 (3D 디자인)
+  components/workspace/  쓰지 않는 도면 디자인 (개발 페이지에서만 보임)
+  dev/                   개발용 확인 페이지
   messages.ts            진행 단계와 오류 문구
   converter/             변환 기능. index.ts에서만 import 하세요
     useConverter.ts        React 훅
@@ -70,7 +74,7 @@ public/engine/           자동 생성 (git에 올리지 않음)
 
 ## 기술 스택
 
-React 19, TypeScript, Vite 8, Yarn 1.
+React 19, TypeScript, Vite 8, Yarn 1, three.js.
 변환은 [Pyodide](https://pyodide.org)(브라우저용 파이썬)와 [OCP.wasm](https://github.com/yeicor/OCP.wasm)(CAD 엔진 Open CASCADE의 브라우저용 빌드)으로 합니다.
 
 ## 배포
@@ -86,6 +90,7 @@ React 19, TypeScript, Vite 8, Yarn 1.
 
 ## 문서
 
+- [함께 작업하기](docs/COLLABORATION.md)
 - [서비스 소개와 요구사항](docs/SERVICE.md)
 - [프론트엔드 가이드](docs/FRONTEND.md)
 - [변환기 설명과 한계](docs/CONVERTER.md)

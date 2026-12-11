@@ -17,7 +17,7 @@
 
 | 파일 | 고쳐도 되나 |
 |---|---|
-| `src/App.tsx`, `src/index.css`, 새 컴포넌트 | 자유롭게 |
+| `src/App.tsx`, `src/components/stage3d/`(서비스 화면), `src/index.css`, 새 컴포넌트 | 자유롭게 |
 | `src/messages.ts` | 문구를 자유롭게 |
 | `src/converter/` | 화면 작업에는 고칠 필요가 없습니다 |
 | `converter/*.py` | 변환기를 고칠 때만. [CONVERTER.md](CONVERTER.md) 참고 |
@@ -64,7 +64,7 @@ function Example() {
 |---|---|---|
 | `'waiting'` | 없음 | 대기 중 |
 | `'converting'` | `stage`: `'reading'` → `'building'` → `'writing'` | 진행 중. 시간은 대부분 `building`에서 걸립니다 |
-| `'done'` | `result` | 결과와 저장 버튼 |
+| `'done'` | `result`, `preview` | 결과와 저장 버튼, 미리 보기 |
 | `'failed'` | `error` | 실패 이유 |
 
 진행률(%)은 엔진이 알려 주지 않습니다. 가짜 진행률 막대 대신 단계나 걸린 시간을 보여 주세요.
@@ -84,6 +84,21 @@ interface ConvertResult {
 - `valid: false`여도 STEP은 만들어집니다. 저장은 할 수 있게 두되 "CAD에서 꼭 확인하세요"라고 알려 주세요.
 - 부품 이름은 x_t에 적힌 그대로라 길거나 중복될 수 있습니다. React `key`로 쓰지 마세요.
 
+### preview
+
+변환이 끝난 **뒤에** 뒤에서 만들어 하나씩 채웁니다. 저장 버튼은 기다리지 말고 바로 보여 주세요.
+
+```ts
+interface Preview {
+  status: 'loading' | 'ready' | 'failed'
+  before?: ArrayBuffer   // 바꾸기 전: x_t에서 읽은 모양 (GLB)
+  after?: ArrayBuffer    // 바꾼 뒤: 저장될 STEP을 다시 읽은 모양 (GLB)
+}
+```
+
+- `before`가 먼저, `after`가 나중에 옵니다. `failed`여도 STEP은 저장할 수 있습니다.
+- 화면에는 `src/components/stage3d/FilePreview.tsx`가 나란히 그립니다. 개발 페이지의 가짜 데이터에는 미리 보기가 없습니다.
+
 ### error
 
 `error.code`로 문구를 고르세요. 기본 문구는 `src/messages.ts`에 있습니다. `error.detail`은 개발자용 영어 설명이라 작게 보여 주거나 숨기면 됩니다.
@@ -98,7 +113,7 @@ interface ConvertResult {
 | `ENGINE_LOAD` | 엔진을 못 불러옴 | 개발자 도구에서 오프라인으로 바꾸고 새로고침 |
 | `CANCELLED` | 취소됨 | 목록에서도 지워져 보통은 안 보입니다 |
 
-훅 없이 쓰고 싶으면 `createConverter()`의 `convert(file, { onStage, signal })`을 쓰세요. 실패하면 `ConvertError`를 던집니다.
+훅 없이 쓰고 싶으면 `createConverter()`의 `convert(file, { onStage, onPreview, signal })`을 쓰세요. 실패하면 `ConvertError`를 던집니다.
 
 ## 내부 동작
 
@@ -108,6 +123,7 @@ interface ConvertResult {
 
 - 변환은 웹 워커에서 돌아 화면이 멈추지 않습니다.
 - 파일 하나가 끝날 때마다 워커를 새로 띄웁니다. 웹어셈블리 메모리는 한 번 늘면 줄지 않기 때문입니다.
+- 끝난 워커는 미리 보기를 만든 다음 종료합니다. 그동안 다음 파일은 새 워커가 변환합니다.
 - 도면을 서버로 보내는 코드는 없습니다. 실수로 들어가는 것도 막으려고, 워커는 준비가 끝나면 `fetch`, `XMLHttpRequest`, `WebSocket` 등을 끕니다. 이 부분은 지우지 마세요.
 - `converter/*.py`를 고쳤으면 `yarn engine`을 실행하고 새로고침하세요.
 

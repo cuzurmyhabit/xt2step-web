@@ -9,6 +9,7 @@
   "pythonFiles": [
     "web_api.py",
     "xt2step.py",
+    "preview.py",
     "xt_parser.py"
   ],
   "wheel": {

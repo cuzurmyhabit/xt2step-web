@@ -3,7 +3,8 @@
 실행:  python3 converter/tools/make_samples.py   (추가 설치 없음)
 
 sample-assembly.x_t     구멍 뚫린 블록 + 핀. 정답 부피를 알고 있어 변환기 검증에도 씁니다.
-sample-unsupported.x_t  지원하지 않는 곡면(OFFSET_SURF)이 든 파일. UNSUPPORTED 오류 화면용.
+sample-rounded.x_t      구버전(V12) 형식으로 쓴, 모서리 하나를 둥글린 블록. 변환기 검증용.
+sample-unsupported.x_t  지원하지 않는 곡면(PE_SURF)이 든 파일. UNSUPPORTED 오류 화면용.
 sample-damaged.x_t      중간에서 잘린 파일. DAMAGED 오류 화면용.
 
 이 변환기의 시험용이며, 다른 CAD에서 열리는지는 보장하지 않습니다.
@@ -13,14 +14,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "converter"))
-from xt_parser import BASE_SCHEMA  # noqa: E402
+from xt_parser import BASE_SCHEMA, plain_schema  # noqa: E402
 
 TYPE = {name: t for t, (name, _) in BASE_SCHEMA.items()}
 MM = 0.001  # x_t는 미터 단위
 
 
 class File:
-    def __init__(self):
+    def __init__(self, schema="SCH_1300000_13006"):
+        self.schema = schema
         self.nodes = []  # (type name, fields); 번호는 1부터
 
     def add(self, tname, **f):
@@ -45,10 +47,10 @@ class File:
         return v  # c
 
     def text(self):
-        out = ["T"] + [f"{len(s)} {s}" for s in (": xt2step sample file", "SCH_1300000_13006")] + ["0 "]
+        out = ["T"] + [f"{len(s)} {s}" for s in (": xt2step sample file", self.schema)] + ["0 "]
         for i, (tname, f) in enumerate(self.nodes, 1):
             t = TYPE[tname]
-            fields = BASE_SCHEMA[t][1]
+            fields = plain_schema(t, int(self.schema.split("_")[2]))[1]
             unknown = set(f) - {n for n, _, _ in fields}
             assert not unknown, (tname, unknown)
             out.append(f"{t} ")
@@ -187,6 +189,40 @@ def pin(x, idx, defs, r, h, colour):
     b.finish()
 
 
+def rounded_block(x, idx, defs, size, r, colour):
+    """한 모서리를 반지름 r인 공을 굴려 둥글린 블록 (BLENDED_EDGE)."""
+    b = Body(x, idx, defs)
+    b.attribute(idx, "SDL/TYSA_NAME", "ROUNDED")
+    (w, d, h) = size
+    foot = [(0, 0), (w, 0), (w, d - r), (w - r, d), (0, d)]
+    n = len(foot)
+    P = [(u, v, z) for z in (0, h) for u, v in foot]
+    V = [b.vertex(p) for p in P]
+
+    def edge(i, j):
+        if i % n == 2 and j % n == 3:
+            return x.add("EDGE", curve=b.circle((w - r, d - r, P[i][2]), r))
+        return x.add("EDGE", curve=b.line(P[i], P[j]))
+
+    low = [edge(i, (i + 1) % n) for i in range(n)]
+    high = [edge(n + i, n + (i + 1) % n) for i in range(n)]
+    up = [edge(i, n + i) for i in range(n)]
+    b.face(b.plane((0, 0, h), [0, 0, 1], [1, 0, 0]),
+           [[(high[i], "+", V[n + (i + 1) % n]) for i in range(n)]], colour=colour)
+    b.face(b.plane((0, 0, 0), [0, 0, -1], [1, 0, 0]), [[(low[i], "-", V[i]) for i in reversed(range(n))]],
+           colour=colour)
+    normals = {0: [0, -1, 0], 1: [1, 0, 0], 3: [0, 1, 0], 4: [-1, 0, 0]}
+    planes = {i: b.plane(P[i], m, [0, 0, 1]) for i, m in normals.items()}
+    ball = x.add("BLENDED_EDGE", sense="+", blend_type="R", surface=[planes[1], planes[3]],
+                 spine=b.line((w - r, d - r, 0), (w - r, d - r, h)), range=[-r * MM, -r * MM],
+                 thumb_weight=[1.0, 1.0])
+    for i in range(n):
+        j = (i + 1) % n
+        loop = [(low[i], "+", V[j]), (up[j], "+", V[n + j]), (high[i], "-", V[n + i]), (up[i], "-", V[i])]
+        b.face(planes.get(i, ball), [loop], sense="+" if i in planes else "-", colour=colour)
+    b.finish()
+
+
 def attrib_defs(x):
     out = {}
     for name in ("SDL/TYSA_NAME", "SDL/TYSA_COLOUR"):
@@ -210,16 +246,23 @@ def assembly():
     return x.text()
 
 
+def rounded():
+    x = File("SCH_1200000_12006")
+    root = x.add("BODY")
+    rounded_block(x, root, attrib_defs(x), (40, 30, 10), 6, [0.35, 0.55, 0.75])
+    return x.text()
+
+
 def unsupported():
     x = File()
     root = x.add("BODY")
     defs = attrib_defs(x)
     pin(x, root, defs, 4, 25, [0.95, 0.55, 0.15])
     cyl = next(i for i, (t, _) in enumerate(x.nodes, 1) if t == "CYLINDER")
-    off = x.add("OFFSET_SURF", sense="+", check="U", true_offset=True, surface=cyl, offset=MM, scale=1.0)
+    foreign = x.add("PE_SURF", sense="+", type="E", internal_geom=[0])
     for t, f in x.nodes:
         if t == "FACE" and f["surface"] == cyl:
-            f["surface"] = off
+            f["surface"] = foreign
     return x.text()
 
 
@@ -227,7 +270,7 @@ if __name__ == "__main__":
     out = ROOT / "samples"
     out.mkdir(exist_ok=True)
     good = assembly()
-    for name, text in (("sample-assembly.x_t", good), ("sample-unsupported.x_t", unsupported()),
-                       ("sample-damaged.x_t", good[:len(good) // 2])):
+    for name, text in (("sample-assembly.x_t", good), ("sample-rounded.x_t", rounded()),
+                       ("sample-unsupported.x_t", unsupported()), ("sample-damaged.x_t", good[:len(good) // 2])):
         (out / name).write_bytes(text.encode("latin-1"))
         print(name, len(text), "bytes")

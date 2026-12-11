@@ -28,6 +28,15 @@ export interface ConvertResult {
   elapsedMs: number
 }
 
+/** 미리 보기 3D 파일(GLB). 변환이 끝난 뒤 하나씩 채워집니다. 만들지 못해도 STEP은 저장할 수 있습니다. */
+export interface Preview {
+  status: 'loading' | 'ready' | 'failed'
+  /** x_t에서 읽은 모양 */
+  before?: ArrayBuffer
+  /** 저장될 STEP을 다시 읽은 모양 */
+  after?: ArrayBuffer
+}
+
 export class ConvertError extends Error {
   readonly code: ConvertErrorCode
   /** 개발자용 상세 내용 (영어). 화면에는 작게 보여 주거나 숨기세요. */
@@ -50,4 +59,6 @@ export type WorkerResponse =
   | { type: 'loadError'; detail: string }
   | { type: 'stage'; stage: ConvertStage }
   | { type: 'done'; valid: boolean; parts: ConvertedPart[]; bytes: ArrayBuffer }
+  | { type: 'preview'; side: 'before' | 'after'; bytes: ArrayBuffer }
+  | { type: 'previewEnd'; ok: boolean }
   | { type: 'failed'; code: ConvertErrorCode; detail: string }

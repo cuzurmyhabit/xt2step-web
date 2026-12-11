@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createConverter, type Converter } from './client'
-import { ConvertError, type ConvertResult, type ConvertStage } from './types'
+import { ConvertError, type ConvertResult, type ConvertStage, type Preview } from './types'
 
 export type EngineStatus = 'loading' | 'ready' | 'error'
 
 export type JobState =
   | { status: 'waiting' }
   | { status: 'converting'; stage: ConvertStage }
-  | { status: 'done'; result: ConvertResult }
+  | { status: 'done'; result: ConvertResult; preview?: Preview }
   | { status: 'failed'; error: ConvertError }
 
 export type Job = { id: string; file: File } & JobState
@@ -48,16 +48,22 @@ export function useConverter() {
         ?.convert(file, {
           signal: abort.signal,
           onStage: (stage) => update({ status: 'converting', stage }),
+          onPreview: (preview) => {
+            if (preview.status !== 'loading') aborts.current.delete(id)
+            setJobs((list) => list.map((job) => (job.id === id && job.status === 'done' ? { ...job, preview } : job)))
+          },
         })
         .then(
-          (result) => update({ status: 'done', result }),
-          (e) => update({ status: 'failed', error: e instanceof ConvertError ? e : new ConvertError('CRASHED', String(e)) }),
+          (result) => update({ status: 'done', result, preview: { status: 'loading' } }),
+          (e) => {
+            aborts.current.delete(id)
+            update({ status: 'failed', error: e instanceof ConvertError ? e : new ConvertError('CRASHED', String(e)) })
+          },
         )
-        .finally(() => aborts.current.delete(id))
     }
   }, [])
 
-  /** 목록에서 지웁니다. 변환 중이면 취소도 합니다. */
+  /** 목록에서 지웁니다. 변환이나 미리 보기를 만드는 중이면 멈춥니다. */
   const removeJob = useCallback((id: string) => {
     aborts.current.get(id)?.abort()
     setJobs((list) => list.filter((job) => job.id !== id))
