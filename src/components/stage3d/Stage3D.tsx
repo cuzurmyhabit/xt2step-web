@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { downloadStep, type ConvertStage, type EngineStatus, type Job } from '../../converter'
 import { ERROR_TEXT, FAIL_NEXT, STAGE_SHORT, STAGE3D_TEXT as T } from '../../messages'
 import { formatClock, reducedMotion, useElapsed, useFlip, usePlayOnce, useRegister, useStartTimes } from '../workspace/hooks'
+import { FilePreview } from './FilePreview'
 import { GearStill } from './GearStill'
 import { useResolvedTheme, useTabStatus, type Theme } from './tab'
 import type { Viewer, ViewerPhase, ViewerState } from './viewer-types'
@@ -45,6 +46,9 @@ export function Stage3D({ engine, jobs, onFiles, onRemove, theme = 'system', loa
   const manyDone = done.length >= 2
   const phase = phaseOf(engine, job)
   const invalid = job?.status === 'done' && !job.result.valid
+  const preview = job?.status === 'done' ? job.preview : undefined
+  const [shownId, setShownId] = useState<string | null>(null)
+  const realShown = !!preview?.before && shownId === job?.id
   const waiting = jobs.filter((j) => j.status === 'waiting')
 
   const addFiles = (files: File[]) => {
@@ -103,13 +107,15 @@ export function Stage3D({ engine, jobs, onFiles, onRemove, theme = 'system', loa
           e.target.value = ''
         }}
       />
-      <section ref={stage} className="stage" data-over={over || pinDrag} data-done={phase === 'done'} data-empty={jobs.length === 0} aria-label={T.stageLabel}>
+      <section ref={stage} className="stage" data-over={over || pinDrag} data-done={phase === 'done'} data-empty={jobs.length === 0} data-real={realShown} aria-label={T.stageLabel}>
         <span className="giant giant-xt" aria-hidden="true">
           x_t
         </span>
         <GiantStep result={job?.status === 'done' ? job.result : null} />
 
         <Model state={{ phase, invalid, dark, jobKey: job?.id ?? '' }} loadViewer={loadViewer} />
+        {job && preview?.before && <FilePreview key={job.id} preview={preview} dark={dark} onShown={() => setShownId(job.id)} />}
+        {preview && !realShown && <p className="pv-note">{preview.status === 'loading' ? T.previewWait : T.previewFailed}</p>}
 
         <span className="reg reg-l" aria-hidden="true" />
         <span className="reg reg-r" aria-hidden="true" />
@@ -160,7 +166,7 @@ export function Stage3D({ engine, jobs, onFiles, onRemove, theme = 'system', loa
         />
         <footer className="s3d-foot">
           <span>{T.checkInCad}</span>
-          <span>{T.modelIsExample}</span>
+          <span>{realShown ? T.previewIsRough : T.modelIsExample}</span>
         </footer>
       </div>
     </div>

@@ -216,4 +216,12 @@ export const STAGE3D_TEXT = {
     `파일 ${c.total}개 — 완료 ${c.done}, 변환 중 ${c.converting}, 대기 ${c.waiting}, 실패 ${c.failed}`,
   checkInCad: '받은 STEP은 CAD에서 한 번 열어 확인하세요',
   modelIsExample: '3D 모양은 예시입니다(실제 파일의 모양이 아닙니다)',
+  previewLabel: '바꾸기 전 x_t와 바꾼 뒤 STEP의 3D 미리 보기. 끌거나 화살표 키로 돌리고, 휠이나 +, - 키로 확대합니다',
+  previewBefore: '바꾸기 전 · x_t',
+  previewAfter: '바꾼 뒤 · STEP',
+  previewWait: '실제 모양 미리 보기를 준비하고 있어요. 저장은 지금 하셔도 됩니다.',
+  previewFailed: '미리 보기를 만들지 못했어요. STEP 저장은 그대로 됩니다.',
+  previewAfterWait: 'STEP 파일을 다시 열어 보는 중이에요',
+  previewAfterFailed: 'STEP 미리 보기를 만들지 못했어요. CAD에서 열어 확인해 주세요.',
+  previewIsRough: '끌어서 돌리고 휠로 확대해 보세요. 두 번 누르면 원래 크기로 돌아갑니다. 화면용으로 단순하게 그린 모양입니다',
 } as const
