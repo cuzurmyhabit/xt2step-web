@@ -17,7 +17,7 @@
 
 | 파일 | 고쳐도 되나 |
 |---|---|
-| `src/App.tsx`, `src/index.css`, 새 컴포넌트 | 자유롭게 |
+| `src/App.tsx`, `src/components/stage3d/`(서비스 화면), `src/index.css`, 새 컴포넌트 | 자유롭게 |
 | `src/messages.ts` | 문구를 자유롭게 |
 | `src/converter/` | 화면 작업에는 고칠 필요가 없습니다 |
 | `converter/*.py` | 변환기를 고칠 때만. [CONVERTER.md](CONVERTER.md) 참고 |

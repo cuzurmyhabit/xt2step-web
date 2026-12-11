@@ -1,15 +1,9 @@
-// 실제 변환기에 연결한 디자인 확인 페이지. `/?dev=live-a`(도면 화면), `/?dev=live-3d`(3D 화면).
-// option-a, option-3d는 가짜 데이터, 여기는 진짜 변환이다. 운영 빌드에는 들어가지 않는다.
+// 도면 디자인을 실제 변환기에 연결한 확인 페이지. `/?dev=live-a`. 운영 빌드에는 들어가지 않는다.
+// 3D 디자인은 서비스 화면(`/`)이 되었으므로 따로 두지 않는다.
 import { useConverter } from '../converter'
-import { Stage3D } from '../components/stage3d/Stage3D'
 import { Workspace } from '../components/workspace/Workspace'
 
-export function LiveA() {
+export default function LiveA() {
   const { engine, jobs, addFiles, removeJob } = useConverter()
   return <Workspace engine={engine} jobs={jobs} onFiles={addFiles} onRemove={removeJob} />
-}
-
-export function Live3D() {
-  const { engine, jobs, addFiles, removeJob } = useConverter()
-  return <Stage3D engine={engine} jobs={jobs} onFiles={addFiles} onRemove={removeJob} />
 }

@@ -42,6 +42,10 @@ main {
   margin: 0 auto;
   padding: 48px 20px 64px;
 }
+main.full {
+  max-width: none;
+  padding: 0;
+}
 h1 {
   margin: 0 0 8px;
   font-size: 28px;
