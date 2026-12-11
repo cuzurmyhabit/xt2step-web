@@ -4,7 +4,7 @@
 
 <p align="center"><b>한국어</b> · <a href="README.en.md">English</a></p>
 
-<p align="center"><b><a href="https://cuzurmyhabit.github.io/xt2step-web/">바로 사용하기 →</a></b></p>
+<p align="center"><b><a href="https://xt2step.pages.dev/">바로 사용하기 →</a></b></p>
 
 **x_t 파일을 STEP으로 바꿔 주는 웹 서비스**입니다. 브라우저에 파일을 끌어다 놓기만 하면 됩니다.
 
