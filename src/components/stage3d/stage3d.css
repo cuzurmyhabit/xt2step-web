@@ -763,9 +763,19 @@
   .s3d {
     padding: 0 16px;
   }
+  /* 위는 부품 자리로 비우고, 글과 버튼은 그 아래에 차례로 쌓는다. 글이 길면 무대가 늘어난다. */
   .stage,
   .stage[data-empty='true'] {
-    height: 760px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    justify-content: flex-end;
+    height: auto;
+    min-height: 760px;
+    padding: 470px 0 16px;
+  }
+  .reg {
+    display: none;
   }
   .corner-tr {
     top: 48px;
@@ -773,27 +783,27 @@
     left: 0;
     flex-wrap: wrap;
   }
-  /* 위쪽 안내와 파일 이름 사이에만 부품을 둔다. */
   .model {
     top: 130px;
-    bottom: 290px;
+    bottom: auto;
+    height: 330px;
   }
   .still {
     top: 50%;
     width: 72%;
   }
-  .corner-bl {
-    right: 0;
-    bottom: 176px;
+  .corner-bl,
+  .corner-br {
+    position: relative;
+    bottom: auto;
     max-width: none;
   }
   .corner-br {
-    right: 0;
-    left: 0;
-    bottom: 16px;
-    max-width: none;
     align-items: stretch;
     text-align: left;
+  }
+  .br-done {
+    align-items: stretch;
   }
   .giant-step {
     top: 320px;
