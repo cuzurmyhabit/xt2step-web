@@ -162,7 +162,7 @@ fix: keep long part names inside the card
 yarn lint && yarn build && yarn test:converter
 ```
 
-- [ ] 샘플 3개가 README의 표대로 나오는지
+- [ ] 샘플 4개가 [개발 안내](DEVELOPMENT.md#바로-시작하기)의 표대로 나오는지
 - [ ] Chrome, Edge, Safari에서 변환되는지
 - [ ] 키보드만으로 파일 선택과 저장이 되는지
 - [ ] 밝은 화면과 어두운 화면, 좁은 창에서 글자가 잘리지 않는지
