@@ -125,9 +125,14 @@
 /* ── 무대 ───────────────────────────── */
 .stage {
   position: relative;
-  height: 480px;
+  height: clamp(480px, 64vh, 680px);
   margin-top: 16px;
   overflow: hidden;
+  transition: height 600ms var(--ease-in-out);
+}
+/* 파일이 없을 때는 무대가 화면을 거의 다 쓴다. */
+.stage[data-empty='true'] {
+  height: clamp(480px, calc(100vh - var(--dev-offset, 0px) - 120px), 860px);
 }
 .giant {
   position: absolute;
@@ -146,7 +151,7 @@
 }
 .giant-step {
   top: 184px;
-  right: -8px;
+  right: 8px; /* 기울인 글자 끝이 무대 밖으로 잘리지 않게 */
   color: var(--orange);
   font-size: clamp(96px, 11vw, 160px);
   transform: rotate(-2deg);
@@ -173,6 +178,10 @@
   z-index: 1;
   inset: 0;
 }
+/* 바닥 빛이 무대 끝에서 잘려 보이지 않게 */
+.model-canvas {
+  mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 78%, transparent);
+}
 .model-canvas {
   display: block;
   width: 100%;
@@ -183,8 +192,18 @@
 .model-canvas:active {
   cursor: grabbing;
 }
-.model[data-mode='still'] .model-canvas {
-  display: none;
+/* 정지 그림 ↔ 3D는 겹쳐서 바뀐다. */
+.model-canvas,
+.still {
+  transition: opacity 700ms var(--ease-out);
+}
+.model[data-mode='still'] .model-canvas,
+.model[data-mode='3d'] .still {
+  opacity: 0;
+  pointer-events: none;
+}
+.model[data-mode='3d'] .still path {
+  animation: none;
 }
 
 /* 정지 그림 */
@@ -225,99 +244,6 @@
 }
 .still[data-phase='idle'] path {
   stroke: var(--ink-2);
-}
-
-/* 완료 라벨: 점 + 사선 + 글. 위치는 transform으로만(매 프레임). */
-.labels {
-  position: absolute;
-  z-index: 3;
-  inset: 0;
-  pointer-events: none;
-}
-.label {
-  position: absolute;
-  top: 0;
-  left: 0;
-  opacity: 0;
-  animation: label-in var(--dur-base) var(--ease-out) forwards;
-  animation-delay: calc(var(--dur-base) + var(--k) * 80ms);
-}
-.label[data-side='left'] .label-line {
-  transform: rotate(-140deg);
-}
-.label[data-side='left'] .label-text {
-  right: 44px;
-  left: auto;
-  border-right: 1px solid var(--ink);
-  border-left: 0;
-  text-align: right;
-}
-.label[data-visible='false'] {
-  visibility: hidden;
-}
-.labels[data-play='false'] .label {
-  opacity: 1;
-  animation: none;
-}
-@keyframes label-in {
-  to {
-    opacity: 1;
-  }
-}
-.label-dot {
-  position: absolute;
-  top: -4px;
-  left: -4px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--ink);
-}
-.label-line {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 56px;
-  border-top: 1px solid var(--ink);
-  transform: rotate(-40deg);
-  transform-origin: 0 0;
-}
-.label-text {
-  position: absolute;
-  bottom: 36px;
-  left: 44px;
-  display: flex;
-  flex-direction: column;
-  padding: 4px 8px;
-  border-left: 1px solid var(--ink);
-  background: color-mix(in srgb, var(--bg) 85%, transparent);
-  font-size: 15px;
-  line-height: 20px;
-  white-space: nowrap;
-}
-.label-text b {
-  max-width: 280px;
-  overflow: hidden;
-  font-weight: 600;
-  text-overflow: ellipsis;
-}
-.label-text .unit {
-  color: var(--ink-2);
-  font-size: 13px;
-}
-.label[data-bad='true'] .label-dot {
-  background: var(--red);
-}
-.label[data-bad='true'] .label-line,
-.label[data-bad='true'] .label-text {
-  border-color: var(--red);
-}
-.label-warn {
-  color: var(--red);
-  font-weight: 700;
-}
-.label-more {
-  color: var(--ink-2);
 }
 
 /* 기준점 "+" */
@@ -411,47 +337,6 @@
   line-height: 20px;
 }
 
-/* 만지작거리기: 박스 없이 알약 버튼만 */
-.tinker {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  align-items: flex-end;
-  margin-top: 8px;
-}
-.tinker-hint {
-  color: var(--ink-2);
-}
-.tinker-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  justify-content: flex-end;
-}
-.s3d .tinker .pill {
-  min-height: 36px;
-  padding: 4px 14px;
-  border-width: 1px;
-  font-size: 15px;
-}
-.s3d .tinker .pill[aria-pressed='true'] {
-  background: var(--ink);
-  color: var(--bg);
-}
-.tinker-slider {
-  display: inline-flex;
-  gap: 8px;
-  align-items: center;
-  min-height: 36px;
-}
-.tinker-slider input {
-  width: 160px;
-  accent-color: var(--orange);
-}
-.tinker-slider input:focus-visible {
-  outline: 3px solid var(--orange);
-  outline-offset: 3px;
-}
 .offline {
   display: inline-flex;
   gap: 8px;
@@ -580,6 +465,24 @@
     transform: scaleX(0);
   }
 }
+/* 지금 단계: 밝은 빛이 줄 위를 계속 지나간다(남은 시간을 뜻하지 않음). */
+.steps3 li[data-at='now'] .bar {
+  overflow: hidden;
+}
+.steps3 li[data-at='now'] .bar::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, light-dark(#fff, #ffe3d2), transparent);
+  content: '';
+  transform: translateX(-100%);
+  animation: bar-run 1.6s var(--ease-in-out) infinite;
+}
+@keyframes bar-run {
+  to {
+    transform: translateX(100%);
+  }
+}
 
 .warn-line {
   margin-top: 12px;
@@ -597,10 +500,7 @@
 .fail-why {
   margin-top: 8px;
 }
-.fail-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+.s3d .retry {
   margin-top: 12px;
 }
 .detail {
@@ -624,10 +524,9 @@
   flex-direction: column;
   gap: 8px;
   align-items: flex-end;
-  padding: 8px 0 0 16px;
-  background: color-mix(in srgb, var(--bg) 85%, transparent);
 }
 .br-hint {
+  max-width: 340px;
   font-size: 17px;
   font-weight: 700;
 }
@@ -745,6 +644,9 @@
   color: var(--ink-2);
   font-size: 15px;
 }
+.rows-add {
+  margin-right: auto;
+}
 .save-all {
   display: flex;
   flex-direction: column;
@@ -861,7 +763,8 @@
   .s3d {
     padding: 0 16px;
   }
-  .stage {
+  .stage,
+  .stage[data-empty='true'] {
     height: 760px;
   }
   .corner-tr {
@@ -870,9 +773,14 @@
     left: 0;
     flex-wrap: wrap;
   }
+  /* 위쪽 안내와 파일 이름 사이에만 부품을 둔다. */
+  .model {
+    top: 130px;
+    bottom: 290px;
+  }
   .still {
-    top: 34%;
-    width: 80%;
+    top: 50%;
+    width: 72%;
   }
   .corner-bl {
     right: 0;
@@ -889,9 +797,6 @@
   }
   .giant-step {
     top: 320px;
-  }
-  .tinker-hint {
-    display: none;
   }
   .s3d .row-pick {
     grid-template-columns: 32px minmax(0, 1fr);

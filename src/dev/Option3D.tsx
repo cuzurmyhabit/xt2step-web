@@ -27,7 +27,6 @@ export default function Option3D() {
         onFiles={(files) => fake.add(Math.max(1, files.length))}
         onRemove={fake.remove}
         theme={controls.theme}
-        onTheme={controls.setTheme}
         initialStarts={fake.since}
         pinDrag={pin}
       />
