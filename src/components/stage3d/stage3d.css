@@ -491,12 +491,10 @@
   }
 }
 .how {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 24px;
-  margin-top: 16px;
-  font-size: 20px;
-  font-weight: 600;
+  margin-top: 10px;
+  color: var(--ink-2);
+  font-size: 17px;
+  line-height: 26px;
 }
 
 /* 단계 3개: 글자 + 밑줄이 차오름(현재 = 주황) */
