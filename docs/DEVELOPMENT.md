@@ -71,18 +71,15 @@ public/engine/           자동 생성 (git에 올리지 않음)
 
 ## 배포
 
-서비스 주소는 <https://xt2step.pages.dev/>입니다(Cloudflare Pages 프로젝트 `xt2step`). 아직 자동 배포가 아니라서, 올릴 때는 `main`에서 아래를 실행합니다. Cloudflare 로그인이 필요합니다.
+서비스 주소는 <https://xt2step.pages.dev/>입니다(Cloudflare Pages 프로젝트 `xt2step`).
 
-```sh
-yarn lint && yarn build && yarn test:converter
-npx wrangler pages deploy dist --project-name xt2step --branch main
-```
+`main`에 합쳐지면 [`deploy.yml`](../.github/workflows/deploy.yml)이 검사, 빌드, 변환기 시험을 하고 모두 통과하면 자동으로 배포합니다. Pull Request에서는 검사만 합니다. 진행 상태는 저장소의 Actions 탭에서 봅니다.
+
+배포에는 저장소 비밀 값 `CLOUDFLARE_API_TOKEN`과 `CLOUDFLARE_ACCOUNT_ID`가 필요합니다. 토큰은 Cloudflare의 Account API tokens에 있는 `xt2step-github-actions-pages-deploy`이고, Pages 편집 권한만 있으며 만료가 없습니다. 토큰이 새어 나갔다고 의심되면 Cloudflare에서 바로 지우고, 같은 권한으로 다시 만들어 비밀 값을 바꿉니다.
 
 Cloudflare Pages는 파일 하나가 25MiB를 넘으면 올라가지 않습니다. 지금 가장 큰 파일은 CAD 엔진(21.7MiB)입니다.
 
-예전 주소 <https://cuzurmyhabit.github.io/xt2step-web/>(GitHub Pages)도 아직 켜져 있습니다. `main`에 합쳐지면 [`deploy.yml`](../.github/workflows/deploy.yml)이 검사, 빌드, 변환기 시험을 하고 모두 통과하면 예전 주소에만 자동으로 배포합니다. Pull Request에서는 검사만 합니다. 진행 상태는 저장소의 Actions 탭에서 봅니다.
-
-- **되돌리기**: 문제가 된 Pull Request를 GitHub에서 Revert 하고 합친 뒤 다시 배포합니다. 급하면 Cloudflare 화면의 Deployments에서 이전 배포를 골라 Rollback 합니다.
+- **되돌리기**: 문제가 된 Pull Request를 GitHub에서 Revert 하고 합치면 이전 상태로 다시 배포됩니다. 급하면 Cloudflare 화면의 Deployments에서 이전 배포를 골라 Rollback 합니다.
 - **주소 바꾸기**: `index.html`의 `canonical`, `og:url`, `og:image`, `twitter:image`와 README의 링크를 함께 고칩니다.
 - **라이브러리를 추가하거나 올렸을 때**: `public/licenses.txt`의 이름, 버전, 라이선스를 함께 고칩니다.
 
