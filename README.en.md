@@ -4,7 +4,7 @@
 
 <p align="center"><a href="README.md">한국어</a> · <b>English</b></p>
 
-<p align="center"><b><a href="https://cuzurmyhabit.github.io/xt2step-web/">Open the app →</a></b></p>
+<p align="center"><b><a href="https://xt2step.pages.dev/">Open the app →</a></b></p>
 
 **A web app that converts x_t files to STEP.** Just drop a file into your browser.
 
