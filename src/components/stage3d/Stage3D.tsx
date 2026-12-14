@@ -345,11 +345,7 @@ function StageInfo({
       <div>
         {engineError}
         <h1 className="s-title">{T.emptyTitle}</h1>
-        <ol className="how">
-          {T.steps.map((s) => (
-            <li key={s}>{s}</li>
-          ))}
-        </ol>
+        <p className="how">{T.emptyLead}</p>
       </div>
     )
 
